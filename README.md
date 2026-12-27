@@ -1,0 +1,62 @@
+# NemoChonk Nano LoRA for Gufo 0.45.0
+
+This community extension adds GGUF LoRA to Gufo's NemoChonk Nano 95B-A7B Preview provider. It keeps Gufo's HTTP API, scheduler, sampler and cache policy. The base weights stay unchanged. It can switch between stock and adapted requests without reloading the model.
+
+- **Maintainer:** NemoChonk LoRA maintainers (this repository's owner; use Issues for support). Not maintained by Gufo, Unsloth, Mistral or OpenUncensored.
+- **Supported build:** Linux x86-64, Strix Halo `gfx1151`, [Gufo 0.45.0](https://github.com/gufo-org/gufo/tree/3b440f2445c2901626220821dc0f0ebb7b6a52c1), extension API 0.3.138. Rebuild and recheck after a Gufo update. No Windows claim.
+- **Source:** version 0.4.2, derived from [Gufo's MIT-licensed NemoChonk provider](https://github.com/gufo-org/gufo/tree/3b440f2445c2901626220821dc0f0ebb7b6a52c1/src/models/nemochonk_nano). See [LICENSE](LICENSE). No model, adapter, compiled module or server configuration is included.
+
+## Install in a separate store
+
+Use Gufo 0.45.0 with its matching extension SDK and ROCm toolchain. Start in this repository. Export the same `GUFO_EXTENSIONS_DIR` when you serve the model. Install a clean Git snapshot, not a working tree with local weights.
+
+```sh
+export GUFO_EXTENSIONS_DIR="$HOME/.local/share/gufo/nemochonk-lora-042"
+src=$(mktemp -d)
+git archive HEAD | tar -xf - -C "$src"
+gufo extension install "$src" --replace-builtin --yes
+gufo extension list
+gufo diagnose --section extensions --json
+```
+
+The name `nemochonk_nano` is intentional. Two providers would claim the same artifact. Use `--replace-builtin` and check for **0.4.2, installed, ready**. Adding this directory alongside the built-in provider with `GUFO_EXTENSION_DIRS` is not equivalent. To revert, stop your own server and start Gufo with a new empty extension store and **without** `--lora`. Keep the old source directory if you intend to use `extension update`. The optional Nix flake wraps the pinned release SDK with the same replacement; the SDK install is the tested path.
+
+## Get the files
+
+Read the upstream terms first, including the [Mistral 5 Ecosystem Open-Weight License](https://huggingface.co/OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored/tree/e8f8f8e19d6f05dd78541d4a5ab81e3bfd7517fb). Weight and edit terms are separate from the code license. Check commercial and model-as-a-service restrictions. Do not redistribute weights with this source.
+
+1. Get both `UD-Q4_K_XL/` shards, `mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf` and `mmproj-BF16.gguf` from [Unsloth Preview](https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF/tree/25d0e9572ce7fec24a70273d1b1e745f5f052290). See [models.lock.json](models.lock.json) for exact names, sizes and hashes. Set `MODEL_DIR` to the directory containing all three components. You can also use `gufo model install nemochonk-nano-95b-a7b-q4`.
+2. Convert [OpenUncensored v2](https://huggingface.co/OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored/blob/e8f8f8e19d6f05dd78541d4a5ab81e3bfd7517fb/abliteration_edit.safetensors) against those shards. Use Python 3.11+ with a supported NumPy wheel. `--fetch-edit` only fetches the pinned edit if missing. For offline use, put it in `assets/openuncensored/` and omit that flag.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r tools/requirements.txt
+OPENBLAS_NUM_THREADS=1 .venv/bin/python tools/nemochonk.py \
+  --base "$MODEL_DIR/UD-Q4_K_XL" --fetch-edit --dtype f32 \
+  --lora adapters/NemoChonk-Uncensored.gguf --probes adapters/probes.npz
+```
+
+The converter checks both shards and the edit before it writes a new rank-3 GGUF. It will not overwrite a file. The optional `adapter.nemochonk.gguf_sha256_v1` key binds the adapter to the ordered pair of shards. Registration checks that identity. Do not stack this edit on Orion's pre-edited model. Do not apply 1.15 a second time. See [conversion results](docs/conversion.json).
+
+## Serve and select a strength
+
+```sh
+gufo serve llm --host 127.0.0.1 --port 8080 \
+  --model "$MODEL_DIR"/UD-Q4_K_XL/*-00001-of-00002.gguf \
+  --mmproj "$MODEL_DIR/mmproj-BF16.gguf" \
+  --speculative mtp --mtp-model "$MODEL_DIR"/mtp-*.gguf \
+  --lora "$PWD/adapters/NemoChonk-Uncensored.gguf" \
+  --sessions 1 --context 32768
+```
+
+This example applies adapter **ID 0 at scale 1** by default. Check `GET /lora-adapters`. To register without applying it, add `--lora-init-without-apply`. In a Chat Completions request, omit `lora` for the default, set `"lora":[{"id":0,"scale":0}]` for stock, or set `scale` to `0.5` for half strength. Keep global adapter changes private. A changed selection cannot reuse the other selection's cached state. MTP uses the unmodified draft model; the selected trunk verifies its proposals.
+
+## Checks and maintenance
+
+See [quality and limitations](docs/QUALITY.md), [benchmarks](docs/BENCHMARKS.md), [reproduction](docs/TESTING.md) and the [Gufo author guide](https://gufo.blog/docs/0.45.0/writing-extensions). This is a replacement module, not a registry listing. Source and installed binaries have different compatibility requirements.
+
+| Version | Change |
+|---|---|
+| 0.4.2 | Group matching selections, clear pending verification on failure, reset stale draft history on restore and use more of Gufo's low-rank implementation. |
+| 0.4.1 | Fix expert-down route initialization. First qualified OpenUncensored v2 build. |
+| 0.4.0 | Withdrawn: an expert-down fixture exposed an unset pointer. Do not use. |

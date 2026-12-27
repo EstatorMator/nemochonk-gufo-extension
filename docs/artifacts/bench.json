@@ -1,0 +1,69 @@
+{
+  "schema": "gufo-model-bench/1",
+  "category": "llm",
+  "model": {
+    "id": "nemochonk-nano-95b-a7b-q4",
+    "docs": "nemochonk-nano-95b-a7b-q4",
+    "label": "NemoChonk Nano 95B-A7B Preview + OpenUncensored v2"
+  },
+  "files": {
+    "gguf": "Unsloth UD-Q4_K_XL, shard one of two",
+    "mtp": "mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf"
+  },
+  "variants": {
+    "default": {"label": "UD-Q4_K_XL + rank-3 LoRA", "requires": ["gguf", "mtp"]}
+  },
+  "sampling": {"temperature": 0, "seed": 1},
+  "speculative": {
+    "mode": "mtp",
+    "label": "MTP",
+    "gufo_args": ["--speculative", "mtp", "--mtp-model", "{mtp}"]
+  },
+  "tables": {
+    "single-drafter": {
+      "title": "Single request, LoRA scale 1, MTP",
+      "per_variant": false,
+      "speculative": true,
+      "prompt_tokens": 2048,
+      "output_tokens": 128,
+      "depths": [0, 4096, 16384],
+      "context": 32768,
+      "depth_tolerance": 0.005,
+      "prefix": {"generator": "synthetic-paragraphs", "seed": 1},
+      "workload": "prose",
+      "warmup": 1,
+      "repetitions": 1,
+      "metric": "tok/s",
+      "better": "higher"
+    },
+    "multi-ar": {
+      "title": "Concurrent requests, LoRA scale 1, autoregressive",
+      "per_variant": false,
+      "modes": ["ar"],
+      "concurrency": [1, 2, 4, 8],
+      "context": 4096,
+      "output_tokens": 128,
+      "cache_prompt": true,
+      "warmup": 1,
+      "repetitions": 1,
+      "metric": "tok/s",
+      "better": "higher",
+      "corpus_layout": "homogeneous",
+      "workload": "prose",
+      "prompt_tokens": 2048,
+      "prefill_first": true
+    }
+  },
+  "gufo": {
+    "serve": ["--host", "127.0.0.1"],
+    "llm": ["--think", "off", "--max-pending-per-client", "8", "--lora", "/adapter.gguf"],
+    "readiness": "/ready"
+  },
+  "reference": {
+    "name": "llama.cpp",
+    "server": "llama-server",
+    "args": [],
+    "endpoint_profile": "openai",
+    "readiness": "/health"
+  }
+}
