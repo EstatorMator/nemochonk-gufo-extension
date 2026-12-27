@@ -4,7 +4,7 @@ This community extension adds GGUF LoRA to Gufo's NemoChonk Nano 95B-A7B Preview
 
 - **Maintainer:** NemoChonk LoRA maintainers (this repository's owner; use Issues for support). Not maintained by Gufo, Unsloth, Mistral or OpenUncensored.
 - **Supported build:** Linux x86-64, Strix Halo `gfx1151`, [Gufo 0.45.0](https://github.com/gufo-org/gufo/tree/3b440f2445c2901626220821dc0f0ebb7b6a52c1), extension API 0.3.138. Rebuild and recheck after a Gufo update. No Windows claim.
-- **Source:** version 0.4.2, derived from [Gufo's MIT-licensed NemoChonk provider](https://github.com/gufo-org/gufo/tree/3b440f2445c2901626220821dc0f0ebb7b6a52c1/src/models/nemochonk_nano). See [LICENSE](LICENSE). No model, adapter, compiled module or server configuration is included.
+- **Source:** version 0.4.2, derived from [Gufo's MIT-licensed NemoChonk provider](https://github.com/gufo-org/gufo/tree/3b440f2445c2901626220821dc0f0ebb7b6a52c1/src/models/nemochonk_nano). See [LICENSE](LICENSE). Git contains the source only. The [v0.4.2 release](https://github.com/EstatorMator/nemochonk-gufo-extension/releases/tag/v0.4.2) includes the ready-to-use rank-3 adapter, not the base model.
 
 **Test scope:** The rank-3 OpenUncensored adapter passed its numerical checks and 320/320 concurrent request comparisons. A synthetic [rank-512 matrix case failed](docs/QUALITY.md#rank-512-matrix-test). Do not use this report to qualify that path or unattended 24-hour operation.
 
@@ -25,10 +25,23 @@ The name `nemochonk_nano` is intentional. Two providers would claim the same art
 
 ## Get the files
 
-Read the upstream terms first, including the [Mistral 5 Ecosystem Open-Weight License](docs/WEIGHT-LICENSE.md) and [edit release terms](https://huggingface.co/OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored/tree/e8f8f8e19d6f05dd78541d4a5ab81e3bfd7517fb). Weight and edit terms are separate from the code license. Check commercial and model-as-a-service restrictions. Do not redistribute weights with this source.
+The code uses the MIT license. The adapter uses the [Mistral 5 Ecosystem Open-Weight License](docs/WEIGHT-LICENSE.md). Keep the notice with the adapter. See sections 2 and 3 for model-as-a-service and revenue conditions and exceptions.
 
-1. Get both `UD-Q4_K_XL/` shards, `mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf` and `mmproj-BF16.gguf` from [Unsloth Preview](https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF/tree/25d0e9572ce7fec24a70273d1b1e745f5f052290). See [models.lock.json](models.lock.json) for exact names, sizes and hashes. Set `MODEL_DIR` to the directory containing all three components. You can also use `gufo model install nemochonk-nano-95b-a7b-q4`.
-2. Convert [OpenUncensored v2](https://huggingface.co/OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored/blob/e8f8f8e19d6f05dd78541d4a5ab81e3bfd7517fb/abliteration_edit.safetensors) against those shards. Use Python 3.11+ with a supported NumPy wheel. `--fetch-edit` only fetches the pinned edit if missing. For offline use, put it in `assets/openuncensored/` and omit that flag.
+Get both `UD-Q4_K_XL/` shards, `mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf` and `mmproj-BF16.gguf` from [Unsloth Preview](https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF/tree/25d0e9572ce7fec24a70273d1b1e745f5f052290). See [models.lock.json](models.lock.json) for exact names, sizes and hashes. Set `MODEL_DIR` to the directory containing all three components. You can also use `gufo model install nemochonk-nano-95b-a7b-q4`.
+
+### Download the adapter
+
+Save [NemoChonk-Uncensored.gguf](https://github.com/EstatorMator/nemochonk-gufo-extension/releases/download/v0.4.2/NemoChonk-Uncensored.gguf) (4.41 MiB) and [WEIGHT-LICENSE.md](https://github.com/EstatorMator/nemochonk-gufo-extension/releases/download/v0.4.2/WEIGHT-LICENSE.md) in `adapters/`. Check the GGUF from the repository root:
+
+```sh
+printf '%s  %s\n' 0ff9b662adcbabdf12b6b8c19b78a4441c3ef1e9965e7b361b31525d2caaef86 adapters/NemoChonk-Uncensored.gguf | sha256sum -c -
+```
+
+If the check passes, [start the server](#serve-and-select-a-strength). You do not need Python or the converter. Use the specified Preview shards, not the pre-edited Orion model. The adapter already includes the edit strength of 1.15.
+
+### Build the adapter instead (optional)
+
+[The converter](tools/nemochonk.py) uses the [OpenUncensored v2 edit](https://huggingface.co/OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored/blob/e8f8f8e19d6f05dd78541d4a5ab81e3bfd7517fb/abliteration_edit.safetensors) and the two Preview shards to make the GGUF without changing the model. Use Python 3.11+ with a supported NumPy wheel. `--fetch-edit` only fetches the pinned edit if missing. For offline use, put it in `assets/openuncensored/` and omit that flag.
 
 ```sh
 python3 -m venv .venv
@@ -38,7 +51,7 @@ OPENBLAS_NUM_THREADS=1 .venv/bin/python tools/nemochonk.py \
   --lora adapters/NemoChonk-Uncensored.gguf --probes adapters/probes.npz
 ```
 
-The converter checks both shards and the edit before it writes a new rank-3 GGUF. It will not overwrite a file. The optional `adapter.nemochonk.gguf_sha256_v1` key binds the adapter to the ordered pair of shards. Registration checks that identity. Do not stack this edit on Orion's pre-edited model. Do not apply 1.15 a second time. See [conversion results](docs/conversion.json).
+The converter checks both shards and the edit before it writes a new rank-3 GGUF. It will not overwrite a file. The `adapter.nemochonk.gguf_sha256_v1` key binds this adapter to the ordered pair of shards. The extension checks that identity at registration. See [conversion results](docs/conversion.json).
 
 ## Serve and select a strength
 
