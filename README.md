@@ -51,7 +51,19 @@ gufo serve llm --host 127.0.0.1 --port 8080 \
   --sessions 1 --context 32768
 ```
 
-This example applies adapter **ID 0 at scale 1** by default. Check `GET /lora-adapters`. To register without applying it, add `--lora-init-without-apply`. In a Chat Completions request, omit `lora` for the default, set `"lora":[{"id":0,"scale":0}]` for stock, or set `scale` to `0.5` for half strength. Keep global adapter changes private. A changed selection cannot reuse the other selection's cached state. MTP uses the unmodified draft model; the selected trunk verifies its proposals.
+This example applies adapter **ID 0 at scale 1** by default. MTP uses the unmodified draft model. The selected trunk verifies its proposals. A changed selection cannot reuse the other selection's cached state.
+
+### Two proxy routes with stock as the default
+
+For one stock route and one adapted route, add `--lora-init-without-apply` to the command above. Keep `--lora` so Gufo still registers the file. Check `GET /lora-adapters` for ID `0` at scale `0`. `GET /v1/models` lists model IDs, not adapter scales. Two aliases on one worker share the same default.
+
+| Chat Completions route | What the proxy sends | Result |
+|---|---|---|
+| Stock by default | No `lora` field | Stock, unless the client supplied a selection |
+| Always stock | Override with `"lora":[{"id":0,"scale":0}]` | Stock even if the client requested the adapter |
+| Adapted | Override with `"lora":[{"id":0,"scale":1.0}]` | Full adapter strength |
+
+Use `0.5` for half strength. An empty `lora` list inherits the server default; it does not force stock. Use per-request fields, not global adapter writes, to serve the two routes concurrently. Gufo's Anthropic Messages endpoint ignores `lora`.
 
 ## Checks and maintenance
 
