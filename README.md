@@ -6,6 +6,8 @@ This community extension adds GGUF LoRA to Gufo's NemoChonk Nano 95B-A7B Preview
 - **Supported build:** Linux x86-64, Strix Halo `gfx1151`, [Gufo 0.45.0](https://github.com/gufo-org/gufo/tree/3b440f2445c2901626220821dc0f0ebb7b6a52c1), extension API 0.3.138. Rebuild and recheck after a Gufo update. No Windows claim.
 - **Source:** version 0.4.2, derived from [Gufo's MIT-licensed NemoChonk provider](https://github.com/gufo-org/gufo/tree/3b440f2445c2901626220821dc0f0ebb7b6a52c1/src/models/nemochonk_nano). See [LICENSE](LICENSE). No model, adapter, compiled module or server configuration is included.
 
+**Test scope:** The rank-3 OpenUncensored adapter passed its numerical checks and 320/320 concurrent request comparisons. A synthetic [rank-512 matrix case failed](docs/QUALITY.md#rank-512-matrix-test). Do not use this report to qualify that path or unattended 24-hour operation.
+
 ## Install in a separate store
 
 Use Gufo 0.45.0 with its matching extension SDK and ROCm toolchain. Start in this repository. Export the same `GUFO_EXTENSIONS_DIR` when you serve the model. Install a clean Git snapshot, not a working tree with local weights.
@@ -23,7 +25,7 @@ The name `nemochonk_nano` is intentional. Two providers would claim the same art
 
 ## Get the files
 
-Read the upstream terms first, including the [Mistral 5 Ecosystem Open-Weight License](https://huggingface.co/OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored/tree/e8f8f8e19d6f05dd78541d4a5ab81e3bfd7517fb). Weight and edit terms are separate from the code license. Check commercial and model-as-a-service restrictions. Do not redistribute weights with this source.
+Read the upstream terms first, including the [Mistral 5 Ecosystem Open-Weight License](docs/WEIGHT-LICENSE.md) and [edit release terms](https://huggingface.co/OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored/tree/e8f8f8e19d6f05dd78541d4a5ab81e3bfd7517fb). Weight and edit terms are separate from the code license. Check commercial and model-as-a-service restrictions. Do not redistribute weights with this source.
 
 1. Get both `UD-Q4_K_XL/` shards, `mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf` and `mmproj-BF16.gguf` from [Unsloth Preview](https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF/tree/25d0e9572ce7fec24a70273d1b1e745f5f052290). See [models.lock.json](models.lock.json) for exact names, sizes and hashes. Set `MODEL_DIR` to the directory containing all three components. You can also use `gufo model install nemochonk-nano-95b-a7b-q4`.
 2. Convert [OpenUncensored v2](https://huggingface.co/OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored/blob/e8f8f8e19d6f05dd78541d4a5ab81e3bfd7517fb/abliteration_edit.safetensors) against those shards. Use Python 3.11+ with a supported NumPy wheel. `--fetch-edit` only fetches the pinned edit if missing. For offline use, put it in `assets/openuncensored/` and omit that flag.

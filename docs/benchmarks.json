@@ -1,0 +1,477 @@
+{
+  "schema": "gufo-benchmarks/2",
+  "model": {
+    "id": "nemochonk-nano-95b-a7b-q4",
+    "name": "NemoChonk Nano 95B-A7B Preview + OpenUncensored v2",
+    "category": "llm",
+    "summary": "Gufo 0.45.0 with the rank-3 edit active (scale 1) on Strix Halo in Quiet mode. Single-request MTP and prefilled AR concurrency over HTTP.",
+    "variants": {
+      "default": {
+        "label": "UD-Q4_K_XL + rank-3 LoRA"
+      }
+    },
+    "format": "Unsloth UD-Q4_K_XL GGUF, Q8_0 MTP sidecar, rank-3 GGUF LoRA",
+    "drafter": "mtp",
+    "max_context": 1048576,
+    "class": "large-moe"
+  },
+  "hosts": {
+    "3e0f8c58c4e37e25d2037138f35b3576139a2fc3591be6fc04f038931390e689": {
+      "cppStandard": "C++20",
+      "cpuArchitecture": "x86_64",
+      "cpuLogicalCores": 32,
+      "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+      "cpuPhysicalCores": 16,
+      "cxxCompiler": "GCC 16.2.0",
+      "gpuArchitecture": "gfx1151",
+      "gpuComputeUnits": 40,
+      "gpuDriver": "amdgpu",
+      "gpuName": "AMD Radeon 8060S Graphics",
+      "gpuPciId": "1002:1586",
+      "kernelRelease": "7.0.0-44-generic",
+      "memoryTotalBytes": 134155329536,
+      "memoryType": "LPDDR5X (Unified)",
+      "rocmVersion": "10.1.0",
+      "schemaVersion": "1.0.0",
+      "platform": "Strix Halo"
+    }
+  },
+  "engines": {
+    "gufo": {
+      "name": "Gufo",
+      "role": "subject"
+    },
+    "llama.cpp": {
+      "name": "llama.cpp",
+      "role": "reference",
+      "homepage": "https://github.com/ggml-org/llama.cpp"
+    }
+  },
+  "runs": {
+    "gufo-2026-12-27-3b440f24-single-drafter": {
+      "engine": "gufo",
+      "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-27",
+      "host": "3e0f8c58c4e37e25d2037138f35b3576139a2fc3591be6fc04f038931390e689",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "34697",
+        "--sessions",
+        "1",
+        "--host",
+        "127.0.0.1",
+        "llm",
+        "--model",
+        "NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf",
+        "--context",
+        "32768",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8",
+        "--lora",
+        "adapter.gguf",
+        "--speculative",
+        "mtp",
+        "--mtp-model",
+        "mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf"
+      ],
+      "extension": {
+        "name": "nemochonk_nano",
+        "version": "0.4.2",
+        "revision": "4afabefc80c3920c004dbf9c632072ca8cb8b70d"
+      },
+      "notes": [
+        "pp2048/tg128; depth is a cached conversation prefix of synthetic text, one text cut at every depth (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
+        "synthetic text: 1.172 tokens/word, template overhead 15 tokens",
+        "warm-up: 1 discarded request(s) of the timed shape at each depth before its 1 timed repetition(s)"
+      ]
+    },
+    "gufo-2026-12-27-3b440f24-multi-ar-ar": {
+      "engine": "gufo",
+      "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-27",
+      "host": "3e0f8c58c4e37e25d2037138f35b3576139a2fc3591be6fc04f038931390e689",
+      "extension": {
+        "name": "nemochonk_nano",
+        "version": "0.4.2",
+        "revision": "4afabefc80c3920c004dbf9c632072ca8cb8b70d"
+      },
+      "notes": [
+        "gufo serve --port 39025 --sessions 8 --host 127.0.0.1 llm --model NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf --context 4096 --served-model-name bench --think off --max-pending-per-client 8 --lora adapter.gguf",
+        "one server for every concurrency level",
+        "warm-up: 1 discarded round(s) of C1 on this server before timing, each prepared like the timed cohort"
+      ]
+    },
+    "gufo-2026-12-27-3b440f24-multi-ar-ar-2": {
+      "engine": "gufo",
+      "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-27",
+      "host": "3e0f8c58c4e37e25d2037138f35b3576139a2fc3591be6fc04f038931390e689",
+      "extension": {
+        "name": "nemochonk_nano",
+        "version": "0.4.2",
+        "revision": "4afabefc80c3920c004dbf9c632072ca8cb8b70d"
+      },
+      "notes": [
+        "gufo serve --port 39025 --sessions 8 --host 127.0.0.1 llm --model NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf --context 4096 --served-model-name bench --think off --max-pending-per-client 8 --lora adapter.gguf",
+        "one server for every concurrency level",
+        "warm-up: 1 discarded round(s) of C2 on this server before timing, each prepared like the timed cohort"
+      ]
+    },
+    "gufo-2026-12-27-3b440f24-multi-ar-ar-3": {
+      "engine": "gufo",
+      "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-27",
+      "host": "3e0f8c58c4e37e25d2037138f35b3576139a2fc3591be6fc04f038931390e689",
+      "extension": {
+        "name": "nemochonk_nano",
+        "version": "0.4.2",
+        "revision": "4afabefc80c3920c004dbf9c632072ca8cb8b70d"
+      },
+      "notes": [
+        "gufo serve --port 39025 --sessions 8 --host 127.0.0.1 llm --model NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf --context 4096 --served-model-name bench --think off --max-pending-per-client 8 --lora adapter.gguf",
+        "one server for every concurrency level",
+        "warm-up: 1 discarded round(s) of C4 on this server before timing, each prepared like the timed cohort"
+      ]
+    },
+    "gufo-2026-12-27-3b440f24-multi-ar-ar-4": {
+      "engine": "gufo",
+      "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-27",
+      "host": "3e0f8c58c4e37e25d2037138f35b3576139a2fc3591be6fc04f038931390e689",
+      "extension": {
+        "name": "nemochonk_nano",
+        "version": "0.4.2",
+        "revision": "4afabefc80c3920c004dbf9c632072ca8cb8b70d"
+      },
+      "notes": [
+        "gufo serve --port 39025 --sessions 8 --host 127.0.0.1 llm --model NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf --context 4096 --served-model-name bench --think off --max-pending-per-client 8 --lora adapter.gguf",
+        "one server for every concurrency level",
+        "warm-up: 1 discarded round(s) of C8 on this server before timing, each prepared like the timed cohort"
+      ]
+    }
+  },
+  "suites": [
+    {
+      "id": "single-drafter",
+      "title": "Single request, LoRA scale 1, MTP",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "concurrency": 1,
+        "mode": "drafter",
+        "drafter": "mtp"
+      },
+      "axes": [
+        "depth"
+      ],
+      "metrics": [
+        "prefill_tok_s",
+        "decode_tok_s"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 0
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-27-3b440f24-single-drafter",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1836.2,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 66.75,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 4096
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-27-3b440f24-single-drafter",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1777.65,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 67.13,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 16384
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-27-3b440f24-single-drafter",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 1741.87,
+              "sd": null,
+              "n": 1
+            },
+            "decode_tok_s": {
+              "value": 61.2,
+              "sd": null,
+              "n": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "multi-ar",
+      "title": "Concurrent requests, LoRA scale 1, autoregressive",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "context": 4096,
+        "mode": "ar"
+      },
+      "axes": [
+        "concurrency"
+      ],
+      "metrics": [
+        "aggregate_decode_tok_s"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-27-3b440f24-multi-ar-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 41.34135125069562,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-27-3b440f24-multi-ar-ar-2",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 75.83903332517477,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-27-3b440f24-multi-ar-ar-3",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 134.47462880347004,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-27-3b440f24-multi-ar-ar-4",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 200.37471593723754,
+              "n": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "single-ar",
+      "title": "Single request without MTP",
+      "axes": [
+        "depth"
+      ],
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "concurrency": 1,
+        "mode": "ar"
+      },
+      "metrics": [
+        "prefill_tok_s",
+        "decode_tok_s"
+      ],
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 0
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 4096
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 16384
+          },
+          "status": "todo"
+        }
+      ]
+    },
+    {
+      "id": "multi-drafter",
+      "title": "Concurrent requests with MTP",
+      "axes": [
+        "concurrency",
+        "workload",
+        "mode"
+      ],
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "context": 4096,
+        "drafter": "mtp"
+      },
+      "metrics": [
+        "aggregate_decode_tok_s"
+      ],
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8,
+            "workload": "mixed",
+            "mode": "drafter"
+          },
+          "status": "todo"
+        }
+      ]
+    },
+    {
+      "id": "loading",
+      "title": "Cold load",
+      "axes": [
+        "model_variant"
+      ],
+      "fixed": {
+        "concurrency": 1,
+        "context": 262144
+      },
+      "metrics": [
+        "load_ready_s"
+      ],
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "model_variant": "default"
+          },
+          "status": "todo"
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "title": "Peak device memory",
+      "axes": [
+        "workload"
+      ],
+      "fixed": {
+        "mode": "ar",
+        "concurrency": 1,
+        "context": 133121
+      },
+      "metrics": [
+        "peak_device_memory_bytes"
+      ],
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "pp2048 + tg128"
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "16K prefix, pp4096 + tg128"
+          },
+          "status": "todo"
+        }
+      ]
+    }
+  ]
+}
