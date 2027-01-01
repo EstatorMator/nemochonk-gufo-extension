@@ -1,4 +1,21 @@
-# NemoChonk Nano LoRA for Gufo 0.45.0
+# NemoChonk Nano LoRA for Gufo
+
+## Gufo 0.46.0: use built-in support
+
+[Gufo 0.46.0](https://github.com/gufo-org/gufo/releases/tag/v0.46.0) includes [per-request LoRA support](https://github.com/gufo-org/gufo/pull/2639). **Do not install this replacement extension on 0.46.0.** If you used the 0.45.0 instructions below, use a separate, empty extension store for 0.46.0. The command below uses `nemochonk-builtin-046` for this purpose. It leaves the old installation intact.
+
+[Download the adapter and license](#download-the-adapter) and check the SHA-256. You do not need to convert the weights or build the extension. Use the original Unsloth Preview UD-Q4_K_XL base, not the edited Orion model. With the adapter in `adapters/`, start a stock-by-default server:
+
+```sh
+GUFO_EXTENSIONS_DIR="$HOME/.local/share/gufo/nemochonk-builtin-046" \
+  gufo serve llm --host 127.0.0.1 --port 8080 \
+  --model nemochonk-nano-95b-a7b-q4 \
+  --lora "$PWD/adapters/NemoChonk-Uncensored.gguf" --lora-init-without-apply
+```
+
+The model ID can download the base model, MTP layer and vision projector on first use. Include `"lora": [{"id": 0, "scale": 1}]` in a Chat Completions request to use the adapter. Omit `lora` on the next request for stock. See [Gufo's model guide](https://github.com/gufo-org/gufo/blob/v0.46.0/docs/models/nemochonk-nano.md#lora).
+
+## Gufo 0.45.0: compatibility extension
 
 This community extension adds GGUF LoRA to Gufo's NemoChonk Nano 95B-A7B Preview provider. It keeps Gufo's HTTP API, scheduler, sampler and cache policy. The base weights stay unchanged. It can switch between stock and adapted requests without reloading the model.
 
@@ -37,7 +54,7 @@ Save [NemoChonk-Uncensored.gguf](https://github.com/EstatorMator/nemochonk-gufo-
 printf '%s  %s\n' 0ff9b662adcbabdf12b6b8c19b78a4441c3ef1e9965e7b361b31525d2caaef86 adapters/NemoChonk-Uncensored.gguf | sha256sum -c -
 ```
 
-If the check passes, [start the server](#serve-and-select-a-strength). You do not need Python or the converter. Use the specified Preview shards, not the pre-edited Orion model. The adapter already includes the edit strength of 1.15.
+If the check passes, use the [built-in provider on 0.46.0](#gufo-0460-use-built-in-support) or the [compatibility extension on 0.45.0](#serve-and-select-a-strength). You do not need Python or the converter. Use the specified Preview shards, not the pre-edited Orion model. The adapter already includes the edit strength of 1.15.
 
 ### Build the adapter instead (optional)
 
@@ -54,6 +71,8 @@ OPENBLAS_NUM_THREADS=1 .venv/bin/python tools/nemochonk.py \
 The converter checks both shards and the edit before it writes a new rank-3 GGUF. It will not overwrite a file. The `adapter.nemochonk.gguf_sha256_v1` key binds this adapter to the ordered pair of shards. The extension checks that identity at registration. See [conversion results](docs/conversion.json).
 
 ## Serve and select a strength
+
+This example is for the **0.45.0 extension** and applies the adapter by default. For stock by default on 0.46.0, use the [built-in provider](#gufo-0460-use-built-in-support).
 
 ```sh
 gufo serve llm --host 127.0.0.1 --port 8080 \
